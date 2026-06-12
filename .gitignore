@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+backend/instance/
+instance/
+.env
+*.csv
+*.log
+__pycache__/

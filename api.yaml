@@ -1,0 +1,443 @@
+openapi: 3.0.0
+info:
+  title: Hospital Management System API (HMS V2)
+  version: 1.0.0
+  description: API documentation for the Hospital Management System V2 backend.
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+security:
+  - cookieAuth: []
+
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: Check API status
+      security: []
+      responses:
+        '200':
+          description: OK
+  
+  /register:
+    post:
+      tags: [Authentication]
+      summary: Register a new patient
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string}
+                name: {type: string}
+                age: {type: integer}
+                gender: {type: string, enum: [Male, Female, Other]}
+                contact: {type: string}
+                email: {type: string}
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad Request
+        '409':
+          description: Conflict
+
+  /login:
+    post:
+      tags: [Authentication]
+      summary: Login to account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string}
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+  /logout:
+    get:
+      tags: [Authentication]
+      summary: Logout of account
+      responses:
+        '200':
+          description: OK
+
+  /departments:
+    get:
+      tags: [Departments]
+      summary: List all departments
+      responses:
+        '200':
+          description: OK
+    post:
+      tags: [Admin]
+      summary: Create a new department (Admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string}
+                description: {type: string}
+      responses:
+        '201':
+          description: Created
+
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Admin dashboard counts
+      responses:
+        '200':
+          description: OK
+
+  /admin/add-doctor:
+    post:
+      tags: [Admin]
+      summary: Create a new doctor account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password, department_id]
+              properties:
+                username: {type: string}
+                password: {type: string}
+                department_id: {type: integer}
+                availability: {type: string}
+      responses:
+        '201':
+          description: Created
+
+  /admin/update-doctor/{doctor_id}:
+    put:
+      tags: [Admin]
+      summary: Update doctor details
+      parameters:
+        - in: path
+          name: doctor_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                department_id: {type: integer}
+                availability: {type: string}
+                active_status: {type: boolean}
+      responses:
+        '200':
+          description: OK
+
+  /admin/search-doctor:
+    get:
+      tags: [Admin]
+      summary: Search doctors
+      parameters:
+        - in: query
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+
+  /admin/search-patient:
+    get:
+      tags: [Admin]
+      summary: Search patients
+      parameters:
+        - in: query
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+
+  /admin/appointments:
+    get:
+      tags: [Admin]
+      summary: Get all appointments
+      responses:
+        '200':
+          description: OK
+
+  /admin/doctors:
+    get:
+      tags: [Admin]
+      summary: Get all doctors
+      responses:
+        '200':
+          description: OK
+
+  /admin/patients:
+    get:
+      tags: [Admin]
+      summary: Get all patients
+      responses:
+        '200':
+          description: OK
+
+  /admin/blacklist-user/{user_id}:
+    delete:
+      tags: [Admin]
+      summary: Deactivate a user account
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+
+  /doctor/appointments:
+    get:
+      tags: [Doctor]
+      summary: Get doctor's appointments
+      responses:
+        '200':
+          description: OK
+
+  /doctor/update-availability:
+    put:
+      tags: [Doctor]
+      summary: Update availability string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [availability]
+              properties:
+                availability: {type: string}
+      responses:
+        '200':
+          description: OK
+
+  /doctor/add-treatment:
+    post:
+      tags: [Doctor]
+      summary: Add treatment record for an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appointment_id]
+              properties:
+                appointment_id: {type: integer}
+                diagnosis: {type: string}
+                prescription: {type: string}
+                notes: {type: string}
+                next_visit: {type: string, format: date}
+      responses:
+        '201':
+          description: Created
+
+  /doctor/complete-appointment/{appointment_id}:
+    put:
+      tags: [Doctor]
+      summary: Mark an appointment as Completed
+      parameters:
+        - in: path
+          name: appointment_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+
+  /doctor/cancel-appointment/{appointment_id}:
+    put:
+      tags: [Doctor]
+      summary: Mark an appointment as Cancelled by Doctor
+      parameters:
+        - in: path
+          name: appointment_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+
+  /doctor/treatments:
+    get:
+      tags: [Doctor]
+      summary: Get all treatments for doctor's appointments
+      responses:
+        '200':
+          description: OK
+
+  /patient/profile:
+    get:
+      tags: [Patient]
+      summary: Get logged-in patient's profile
+      responses:
+        '200':
+          description: OK
+
+  /patient/update-profile:
+    put:
+      tags: [Patient]
+      summary: Update patient profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string}
+                age: {type: integer}
+                gender: {type: string, enum: [Male, Female, Other]}
+                contact: {type: string}
+                email: {type: string}
+      responses:
+        '200':
+          description: OK
+
+  /patient/doctors:
+    get:
+      tags: [Patient]
+      summary: Get active doctors
+      responses:
+        '200':
+          description: OK
+
+  /patient/book-appointment:
+    post:
+      tags: [Patient]
+      summary: Book an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [doctor_id, date, time]
+              properties:
+                doctor_id: {type: integer}
+                date: {type: string, format: date}
+                time: {type: string}
+      responses:
+        '201':
+          description: Created
+
+  /patient/my-appointments:
+    get:
+      tags: [Patient]
+      summary: Get patient's appointments
+      responses:
+        '200':
+          description: OK
+
+  /patient/reschedule-appointment/{appointment_id}:
+    put:
+      tags: [Patient]
+      summary: Reschedule an appointment
+      parameters:
+        - in: path
+          name: appointment_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date: {type: string, format: date}
+                time: {type: string}
+      responses:
+        '200':
+          description: OK
+
+  /patient/cancel-appointment/{appointment_id}:
+    delete:
+      tags: [Patient]
+      summary: Cancel an appointment
+      parameters:
+        - in: path
+          name: appointment_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+
+  /patient/prescriptions:
+    get:
+      tags: [Patient]
+      summary: Get patient's treatments/prescriptions
+      responses:
+        '200':
+          description: OK
+
+  /patient/export-appointments:
+    post:
+      tags: [Patient]
+      summary: Async trigger for CSV export
+      responses:
+        '200':
+          description: OK
+
+  /export:
+    get:
+      tags: [Patient]
+      summary: Async trigger for CSV export (alternative GET)
+      responses:
+        '200':
+          description: OK
+
+  /patient/download-export:
+    get:
+      tags: [Patient]
+      summary: Download generated CSV export
+      responses:
+        '200':
+          description: OK
